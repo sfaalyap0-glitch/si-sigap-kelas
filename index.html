@@ -1,1 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SI-SIGAP KELAS | Portal Perbaikan Fasilitas</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --secondary: #0369a1;
+            --accent: #d97706;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --bg: #f0fdfa;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 28px 20px 45px;
+            text-align: center;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 6px 15px rgba(15, 118, 110, 0.2);
+        }
+        header h1 { margin: 0; font-size: 24px; letter-spacing: 0.5px; }
+        header p { margin: 6px 0 0; font-size: 13px; opacity: 0.9; }
+
+        .stats-bar {
+            max-width: 650px;
+            margin: -28px auto 20px;
+            padding: 0 15px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .stat-card {
+            background: var(--card);
+            padding: 12px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            border-top: 4px solid var(--primary);
+        }
+        .stat-card h3 { margin: 0; font-size: 18px; color: var(--primary); }
+        .stat-card span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+        .nav-container {
+            max-width: 650px;
+            margin: 0 auto 18px;
+            padding: 0 15px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+        .nav-btn {
+            flex: 1;
+            min-width: 115px;
+            padding: 11px 10px;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+        }
+
+        .container { max-width: 650px; margin: 0 auto; padding: 0 15px; }
+        .panel {
+            background: var(--card);
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+        .hidden { display: none; }
+
+        h2 { margin-top: 0; font-size: 18px; color: var(--primary-dark); }
+        .subtitle { font-size: 13px; color: var(--muted); margin-top: -8px; margin-bottom: 16px; }
+
+        label { display: block; font-size: 13px; font-weight: 600; margin-top: 12px; color: var(--text); }
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 11px;
+            margin-top: 5px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--primary); }
+        .btn-blue { background: var(--secondary); }
+        .btn-amber { background: var(--accent); }
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 11px;
+            border-radius: 6px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+        th { background: #ccfbf1; color: var(--primary-dark); padding: 10px 8px; text-align: left; }
+        td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
+        .summary-box {
+            margin-top: 16px;
+            background: #f0fdfa;
+            border: 1.5px solid #99f6e4;
+            padding: 14px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        .badge { padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: bold; color: white; display: inline-block; }
+        .st-rusak { background: var(--danger); }
+        .st-proses { background: var(--accent); }
+        .st-selesai { background: var(--success); }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            margin: 8px 0;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .option-btn:hover { background: #ccfbf1; border-color: var(--primary); }
+        .medal-box {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            border: 2px solid #f59e0b;
+        }
+        .guide-grid { display: grid; gap: 12px; }
+        .guide-card {
+            background: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            padding: 12px 14px;
+            border-radius: 8px;
+        }
+        .guide-card h4 { margin: 0 0 4px; font-size: 14px; color: var(--secondary); }
+        .guide-card p { margin: 0; font-size: 13px; color: var(--text); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🛠️ SI-SIGAP KELAS</h1>
+    <p>Sistem Informasi Siaga, Anggaran & Perbaikan Fasilitas Kelas</p>
+</header>
+
+<div class="stats-bar">
+    <div class="stat-card">
+        <h3 id="stat-laporan">0</h3>
+        <span>Laporan Aktif</span>
+    </div>
+    <div class="stat-card" style="border-color: var(--accent);">
+        <h3 id="stat-biaya" style="color: var(--accent); font-size: 15px;">Rp 0</h3>
+        <span>Estimasi RAB</span>
+    </div>
+    <div class="stat-card" style="border-color: var(--secondary);">
+        <h3 id="stat-skor" style="color: var(--secondary);">-</h3>
+        <span>Skor Kuis</span>
+    </div>
+</div>
+
+<div class="nav-container">
+    <button class="nav-btn active" onclick="pindahMenu('lapor', this)">📋 Lapor & Pantau</button>
+    <button class="nav-btn" onclick="pindahMenu('rab', this)">🧮 Kalkulator RAB</button>
+    <button class="nav-btn" onclick="pindahMenu('kuis', this)">🏆 Kuis Siaga</button>
+    <button class="nav-btn" onclick="pindahMenu('panduan', this)">📘 Panduan Rawat</button>
+</div>
+
+<div class="container">
+    <div id="menu-lapor" class="panel">
+        <h2>📋 Pelaporan & Pelacakan Perbaikan</h2>
+        <p class="subtitle">Catat fasilitas kelas yang rusak dan ubah statusnya saat sudah diperbaiki.</p>
+
+        <label>Nama Fasilitas & Posisi:</label>
+        <input type="text" id="input-fasilitas" placeholder="Misal: Kaki Meja Baris 2 Kiri / Engsel Pintu">
+
+        <label>Kategori Kerusakan:</label>
+        <select id="input-kategori">
+            <option value="Perabot (Meja/Kursi)">Perabot (Meja / Kursi)</option>
+            <option value="Bangunan (Pintu/Jendela/Papan)">Bangunan (Pintu / Jendela / Papan)</option>
+            <option value="Kelistrikan (Lampu/Kipas/Saklar)">Kelistrikan (Lampu / Kipas / Saklar)</option>
+            <option value="Alat Kebersihan">Alat Kebersihan Kelas</option>
+        </select>
+
+        <button class="btn btn-primary" onclick="simpanLaporan()">+ Kirim Laporan Kerusakan</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Fasilitas</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="tabel-laporan"></tbody>
+        </table>
+    </div>
+
+    <div id="menu-rab" class="panel hidden">
+        <h2>🧮 Kalkulator Rencana Anggaran Biaya (RAB)</h2>
+        <p class="subtitle">Hitung kebutuhan dana kas kelas untuk memperbaiki beberapa item sekaligus.</p>
+
+        <label>Pilih Jenis Perbaikan:</label>
+        <select id="pilih-item">
+            <option value="Las & Baut Kursi|15000">Las & Baut Kursi Siswa (Rp 15.000)</option>
+            <option value="Papan Meja|35000">Perbaikan Papan Meja (Rp 35.000)</option>
+            <option value="Kunci & Engsel Pintu|45000">Ganti Kunci & Engsel Pintu (Rp 45.000)</option>
+            <option value="Bingkai Whiteboard|50000">Perbaikan Bingkai Whiteboard (Rp 50.000)</option>
+            <option value="Kaca Jendela|65000">Ganti Kaca Jendela (Rp 65.000)</option>
+            <option value="Lampu & Stopkontak|25000">Lampu LED / Stopkontak (Rp 25.000)</option>
+        </select>
+
+        <label>Jumlah Unit:</label>
+        <input type="number" id="jumlah-unit" min="1" value="1">
+
+        <button class="btn btn-blue" onclick="tambahRAB()">+ Masukkan ke Rincian RAB</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Biaya</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tabel-rab"></tbody>
+        </table>
+
+        <div class="summary-box">
+            <span>Total Estimasi Dana:</span>
+            <span id="total-rab">Rp 0</span>
+        </div>
+        <button class="btn btn-amber" onclick="kosongkanRAB()">🔄 Reset RAB</button>
+    </div>
+
+    <div id="menu-kuis" class="panel hidden">
+        <h2>🏆 Kuis Duta Fasilitas Kelas</h2>
+        <p class="subtitle">Uji pengetahuanmu dalam menjaga sarana kelas.</p>
+
+        <div id="kotak-soal">
+            <div style="font-size: 12px; font-weight: bold; color: var(--secondary); margin-bottom: 6px;" id="info-nomor"></div>
+            <div style="font-size: 15px; font-weight: 600; margin-bottom: 12px;" id="isi-pertanyaan"></div>
+            <div id="wadah-opsi"></div>
+        </div>
+
+        <div id="kotak-hasil" class="hidden">
+            <div class="medal-box">
+                <div style="font-size: 35px;">🏅</div>
+                <h3 style="margin: 6px 0; color: #92400e;" id="predikat-kuis"></h3>
+                <p style="font-size: 20px; font-weight: bold; margin: 4px 0;" id="nilai-akhir"></p>
+                <p style="font-size: 13px; color: #78350f;" id="komentar-kuis"></p>
+            </div>
+            <button class="btn btn-primary" onclick="ulangKuis()">Ulangi Kuis</button>
+        </div>
+    </div>
+
+    <div id="menu-panduan" class="panel hidden">
+        <h2>📘 Standar Perawatan Fasilitas Kelas</h2>
+        <div class="guide-grid">
+            <div class="guide-card">
+                <h4>🪑 Meja & Kursi</h4>
+                <p>Jangan menduduki meja atau mengayunkan kursi agar baut tidak cepat copot.</p>
+            </div>
+            <div class="guide-card">
+                <h4>🚪 Pintu & Jendela</h4>
+                <p>Tutup pintu secara perlahan dan hindari membanting saat angin kencang.</p>
+            </div>
+            <div class="guide-card">
+                <h4>💡 Kelistrikan</h4>
+                <p>Matikan lampu dan kipas angin saat jam pulang sekolah.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function pindahMenu(nama, tombol) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('menu-' + nama).classList.remove('hidden');
+        tombol.classList.add('active');
+    }
+
+    let listLaporan = JSON.parse(localStorage.getItem('sigap_laporan')) || [
+        { nama: "Kursi Baris 2 (Baut Longgar)", kat: "Perabot", status: "Rusak" }
+    ];
+
+    function simpanLaporan() {
+        const nama = document.getElementById('input-fasilitas').value.trim();
+        const kat = document.getElementById('input-kategori').value;
+        if (!nama) { alert("Isi nama fasilitas!"); return; }
+        listLaporan.unshift({ nama, kat, status: "Rusak" });
+        document.getElementById('input-fasilitas').value = '';
+        updateLaporan();
+    }
+
+    function gantiStatus(idx) {
+        const urutan = ["Rusak", "Diproses", "Diperbaiki"];
+        let saatIni = urutan.indexOf(listLaporan[idx].status);
+        listLaporan[idx].status = urutan[(saatIni + 1) % urutan.length];
+        updateLaporan();
+    }
+
+    function hapusLaporan(idx) {
+        listLaporan.splice(idx, 1);
+        updateLaporan();
+    }
+
+    function updateLaporan() {
+        localStorage.setItem('sigap_laporan', JSON.stringify(listLaporan));
+        const tbody = document.getElementById('tabel-laporan');
+        tbody.innerHTML = '';
+        let aktif = 0;
+
+        listLaporan.forEach((item, i) => {
+            if (item.status !== "Diperbaiki") aktif++;
+            let cls = item.status === "Rusak" ? "st-rusak" : (item.status === "Diproses" ? "st-proses" : "st-selesai");
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${item.nama}</strong><br><small>${item.kat}</small></td>
+                    <td><span class="badge ${cls}">${item.status}</span></td>
+                    <td>
+                        <button class="btn-sm" style="background:#0284c7" onclick="gantiStatus(${i})">Status</button>
+                        <button class="btn-sm" style="background:#dc2626" onclick="hapusLaporan(${i})">X</button>
+                    </td>
+                </tr>`;
+        });
+        document.getElementById('stat-laporan').innerText = aktif;
+    }
+    updateLaporan();
+
+    let listRAB = [];
+    function tambahRAB() {
+        const data = document.getElementById('pilih-item').value.split('|');
+        const qty = parseInt(document.getElementById('jumlah-unit').value);
+        if (qty <= 0 || isNaN(qty)) { alert("Jumlah minimal 1!"); return; }
+        listRAB.push({ nama: data[0], harga: parseInt(data[1]), qty: qty, sub: parseInt(data[1]) * qty });
+        renderRAB();
+    }
+    function hapusRAB(idx) { listRAB.splice(idx, 1); renderRAB(); }
+    function kosongkanRAB() { listRAB = []; renderRAB(); }
+    function renderRAB() {
+        const tbody = document.getElementById('tabel-rab');
+        tbody.innerHTML = '';
+        let total = 0;
+        if (listRAB.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Belum ada item.</td></tr>';
+        } else {
+            listRAB.forEach((r, i) => {
+                total += r.sub;
+                tbody.innerHTML += `<tr><td>${r.nama}</td><td>${r.qty}</td><td>Rp ${r.sub.toLocaleString('id-ID')}</td><td><button class="btn-sm" style="background:#dc2626" onclick="hapusRAB(${i})">X</button></td></tr>`;
+            });
+        }
+        document.getElementById('total-rab').innerText = "Rp " + total.toLocaleString('id-ID');
+        document.getElementById('stat-biaya').innerText = "Rp " + total.toLocaleString('id-ID');
+    }
+    renderRAB();
+
+    const bankSoal = [
+        { q: "1. Jika baut kursi lepas, tindakan yang tepat adalah...", opsi: ["A. Dibuang", "B. Dilaporkan dan diamankan", "C. Dibiarkan"], kunci: 1 },
+        { q: "2. Mengapa pintu kelas tidak boleh dibanting?", opsi: ["A. Agar engsel tidak rusak", "B. Supaya warna tidak pudar", "C. Biar tidak ketahuan guru"], kunci: 0 },
+        { q: "3. Apa fungsi RAB dalam perbaikan kelas?", opsi: ["A. Menghabiskan kas", "B. Memperkirakan dana transparan", "C. Menghindar piket"], kunci: 1 },
+        { q: "4. Bagaimana merawat papan tulis?", opsi: ["A. Dihapus setelah selesai", "B. Pakai spidol permanen", "C. Disiram air"], kunci: 0 },
+        { q: "5. Siapa yang bertanggung jawab menjaga kelas?", opsi: ["A. Petugas kebersihan", "B. Ketua kelas", "C. Seluruh warga kelas"], kunci: 2 }
+    ];
+
+    let noSoal = 0, nilaiKuis = 0;
+    function muatSoal() {
+        const item = bankSoal[noSoal];
+        document.getElementById('info-nomor').innerText = `Pertanyaan ${noSoal + 1} dari ${bankSoal.length}`;
+        document.getElementById('isi-pertanyaan').innerText = item.q;
+        const wadah = document.getElementById('wadah-opsi');
+        wadah.innerHTML = '';
+        item.opsi.forEach((teks, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = teks;
+            btn.onclick = () => jawabSoal(idx);
+            wadah.appendChild(btn);
+        });
+    }
+    function jawabSoal(idx) {
+        if (idx === bankSoal[noSoal].kunci) nilaiKuis += 20;
+        noSoal++;
+        if (noSoal < bankSoal.length) {
+            muatSoal();
+        } else {
+            document.getElementById('kotak-soal').classList.add('hidden');
+            document.getElementById('kotak-hasil').classList.remove('hidden');
+            document.getElementById('nilai-akhir').innerText = `Skor: ${nilaiKuis} / 100`;
+            document.getElementById('stat-skor').innerText = nilaiKuis;
+            document.getElementById('predikat-kuis').innerText = nilaiKuis >= 80 ? "Duta Teladan!" : "Pejuang Kelas!";
+            document.getElementById('komentar-kuis').innerText = nilaiKuis >= 80 ? "Hebat, kepedulianmu tinggi!" : "Bagus, tingkatkan lagi ya!";
+        }
+    }
+    function ulangKuis() {
+        noSoal = 0; nilaiKuis = 0;
+        document.getElementById('kotak-soal').classList.remove('hidden');
+        document.getElementById('kotak-hasil').classList.add('hidden');
+        muatSoal();
+    }
+    muatSoal();
+</script>
+</body>
+</html>
